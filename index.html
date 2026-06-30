@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Plan Completo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f1014;
+    --surface: #17191f;
+    --surface2: #1e2028;
+    --border: #2c2f3a;
+    --text: #f0f2f5;
+    --muted: #64697a;
+    --accent: #c8f135;
+    --accent-dim: #1a2210;
+    --orange: #f97316;
+    --blue: #60a5fa;
+    --purple: #c084fc;
+    --red: #f87171;
+    --green: #4ade80;
+    --green-dim: #0d1f12;
+    --warn: #fbbf24;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(160deg, #13161d 0%, #0f1014 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 20px 20px;
+  }
+  .hero-inner { max-width: 860px; margin: 0 auto; }
+  .hero-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(30px, 6vw, 52px); font-weight: 800; line-height: 1.05; margin-bottom: 4px; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
+
+  .stats-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 70px;
+  }
+  .stat-chip .sv { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; line-height: 1; }
+  .stat-chip .sl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── DAY STRIP ── */
+  .day-strip { display: flex; gap: 6px; overflow-x: auto; padding: 16px 20px; max-width: 860px; margin: 0 auto; scrollbar-width: none; }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0; min-width: 76px; padding: 9px 12px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--surface);
+    cursor: pointer; text-align: center; transition: all 0.15s; font-family: 'Inter', sans-serif;
+  }
+  .day-btn:hover { border-color: var(--accent); }
+  .day-btn.active { background: var(--accent); border-color: var(--accent); color: #0f1014; }
+  .day-btn.rest-btn { border-color: #1e2a3a; }
+  .day-btn.rest-btn.active { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+  .day-btn .db-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .day-btn .db-focus { font-size: 10px; opacity: 0.65; margin-top: 2px; }
+
+  /* ── MAIN ── */
+  main { max-width: 860px; margin: 0 auto; padding: 0 20px 60px; }
+  .day-panel { display: none; }
+  .day-panel.active { display: block; }
+
+  /* ── TAB SWITCHER ── */
+  .tab-bar {
+    display: flex; gap: 0; margin-bottom: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px;
+  }
+  .tab-btn {
+    flex: 1; padding: 9px; border-radius: 7px; border: none;
+    background: transparent; color: var(--muted); font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s; font-family: 'Inter', sans-serif;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn.active { background: var(--surface2); color: var(--text); }
+  .tab-btn .dot { width: 7px; height: 7px; border-radius: 50%; }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── DAY HEADER ── */
+  .day-hdr { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .day-num { font-family: 'Syne', sans-serif; font-size: 52px; font-weight: 800; color: var(--border); line-height: 1; flex-shrink: 0; }
+  .day-title { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; }
+  .day-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-right: 5px; }
+  .tag-upper { background: var(--accent-dim); color: var(--accent); border: 1px solid #3a5010; }
+  .tag-lower { background: #1a1510; color: var(--warn); border: 1px solid #3a2800; }
+  .tag-rest  { background: #0d1a2e; color: #60a5fa; border: 1px solid #1e3a5f; }
+  .tag-full  { background: #1a0f28; color: var(--purple); border: 1px solid #3b1f5f; }
+
+  /* ── PROGRESS BAR ── */
+  .prog-bar-wrap { margin-bottom: 18px; }
+  .prog-bar-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .prog-bar-meta span:last-child { color: var(--accent); font-weight: 700; }
+  .prog-track { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+
+  /* ── WARMUP BAR ── */
+  .warmup-bar {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 11px 15px; margin-bottom: 18px; font-size: 12px;
+    display: flex; align-items: center; gap: 10px; color: var(--muted);
+  }
+  .warmup-bar strong { color: var(--accent); }
+
+  /* ── BLOCK ── */
+  .ex-block { margin-bottom: 22px; }
+  .block-lbl {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 10px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .block-lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── EXERCISE TABLE ── */
+  .ex-table { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .ex-thead {
+    display: grid; grid-template-columns: 1fr 52px 64px 80px 36px;
+    padding: 8px 14px; background: var(--surface2);
+    font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .ex-thead div:not(:first-child) { text-align: center; }
+  .ex-row {
+    display: grid; grid-template-columns: 1fr 52px 64px 80px 36px;
+    align-items: center; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ex-row:last-child { border-bottom: none; }
+  .ex-row:hover { background: var(--surface2); }
+  .ex-row.done { opacity: 0.4; }
+  .ex-row.done .ex-name { text-decoration: line-through; }
+  .ex-cell { padding: 12px 14px; font-size: 12px; }
+  .ex-cell:not(:first-child) { text-align: center; }
+  .ex-name { font-weight: 600; font-size: 13px; }
+  .ex-note { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .ex-kg { font-family: 'Syne', sans-serif; font-size: 17px; color: var(--accent); line-height: 1; }
+  .ex-unit { font-size: 9px; color: var(--muted); }
+  .chk {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; margin: 0 auto; display: flex;
+    align-items: center; justify-content: center; font-size: 12px; color: transparent; transition: all 0.13s;
+  }
+  .chk:hover { border-color: var(--accent); }
+  .ex-row.done .chk { background: var(--accent); border-color: var(--accent); color: #0f1014; }
+
+  /* ── AVOID ── */
+  .avoid-box {
+    background: #180a0a; border: 1px solid #3b1515; border-left: 3px solid var(--red);
+    border-radius: 8px; padding: 12px 15px; margin-top: 18px; font-size: 12px;
+  }
+  .avoid-box strong { color: var(--red); display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+  .avoid-box ul { list-style: none; color: #fca5a5; }
+  .avoid-box ul li::before { content: '✕ '; color: var(--red); font-weight: 700; }
+  .avoid-box ul li { margin-bottom: 3px; }
+
+  /* ── REST PANEL ── */
+  .rest-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px; text-align: center; }
+  .rest-panel h3 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .rest-panel p { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 20px; }
+  .rest-tips { text-align: left; max-width: 300px; margin: 0 auto; }
+  .rest-tip { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+  .rest-tip::before { content: '✓ '; color: var(--green); font-weight: 700; }
+
+  /* ── MACROS ROW ── */
+  .macro-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 18px; }
+  .mac-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+  .mac-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; line-height: 1; }
+  .mac-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+  .mac-bar { height: 3px; border-radius: 3px; margin-top: 8px; opacity: 0.5; }
+
+  /* ── MEAL CARD ── */
+  .meal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; transition: box-shadow 0.15s; }
+  .meal-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .meal-card.eaten { opacity: 0.4; }
+  .meal-card.eaten .meal-name { text-decoration: line-through; }
+  .meal-hdr { display: flex; align-items: center; padding: 14px 16px; gap: 12px; cursor: pointer; }
+  .meal-time-blk { flex-shrink: 0; text-align: center; width: 46px; }
+  .meal-time { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; line-height: 1; }
+  .meal-time-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; }
+  .meal-sep { width: 1px; height: 32px; background: var(--border); flex-shrink: 0; }
+  .meal-info { flex: 1; }
+  .meal-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+  .meal-macros { display: flex; gap: 8px; font-size: 10px; }
+  .mp { color: var(--orange); font-weight: 600; }
+  .mc { color: var(--blue); font-weight: 600; }
+  .mg { color: var(--purple); font-weight: 600; }
+  .meal-kcal { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--muted); flex-shrink: 0; }
+  .meal-chk {
+    width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border);
+    background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; color: transparent; transition: all 0.13s; flex-shrink: 0;
+  }
+  .meal-chk:hover { border-color: var(--green); }
+  .meal-card.eaten .meal-chk { background: var(--green); border-color: var(--green); color: #0f1014; }
+  .meal-body { display: none; border-top: 1px solid var(--border); padding: 14px 16px; background: var(--surface2); }
+  .meal-body.open { display: block; }
+  .food-list { list-style: none; margin-bottom: 10px; }
+  .food-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+  .food-item:last-child { border-bottom: none; }
+  .food-qty { font-size: 11px; color: var(--muted); background: var(--bg); padding: 2px 8px; border-radius: 4px; }
+  .meal-note { font-size: 11px; color: var(--warn); background: #1c1500; border-left: 3px solid var(--warn); padding: 8px 10px; border-radius: 0 6px 6px 0; margin-top: 8px; }
+
+  /* ── HYDRATION / SUPPS ── */
+  .info-bar { border-radius: 8px; padding: 12px 15px; margin-top: 12px; font-size: 12px; }
+  .info-bar.hydro { background: #0d1520; border: 1px solid #1e3a5f; color: #93c5fd; }
+  .info-bar.supps { background: var(--green-dim); border: 1px solid #1a3d22; color: #86efac; }
+  .info-bar strong { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; opacity: 0.7; }
+  .info-bar ul { list-style: none; }
+  .info-bar ul li::before { content: '+ '; font-weight: 700; }
+  .info-bar ul li { margin-bottom: 3px; }
+
+  @media (max-width:540px) {
+    .macro-row { grid-template-columns: repeat(2,1fr); }
+    .ex-thead, .ex-row { grid-template-columns: 1fr 44px 56px 72px 30px; }
+    .meal-kcal { display: none; }
+    .stats-row { gap: 6px; }
+    .stat-chip { min-width: 60px; padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Plan Semanal Completo · Recomposición Corporal</div>
+    <h1>ENTRENO <span>&</span> NUTRICIÓN</h1>
+    <p class="hero-sub">91 kg · Sin lactosa · LCA + Menisco medial · Primera fase</p>
+    <div class="stats-row">
+      <div class="stat-chip"><div class="sv" style="color:var(--accent)">2,400</div><div class="sl">kcal/día</div></div>
+      <div class="stat-chip"><div class="sv" style="color:var(--orange)">180g</div><div class="sl">proteína</div></div>
+      <div class="stat-chip"><div class="sv" style="color:var(--blue)">220g</div><div class="sl">carbos</div></div>
+      <div class="stat-chip"><div class="sv" style="color:var(--purple)">70g</div><div class="sl">grasas</div></div>
+      <div class="stat-chip"><div class="sv" style="color:var(--green)">5</div><div class="sl">días gym</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DAY STRIP -->
+<div class="day-strip" id="dayStrip"></div>
+
+<!-- MAIN -->
+<main id="mainContent"></main>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════ */
+const schedule = [
+  {
+    day: "Lunes", short: "LUN", focus: "Tren Superior", tag: "upper", isRest: false,
+    warmup: "10 min bicicleta estática · resistencia baja · asiento alto",
+    duration: "70–80 min",
+    blocks: [
+      { title: "PECHO", exercises: [
+        { name: "Press banca plano", note: "Pies firmes · barra olímpica", sets:"4", reps:"10–12", kg:"40", unit:"kg total" },
+        { name: "Press banca inclinado", note: "30–45° · mancuernas", sets:"3", reps:"10–12", kg:"14", unit:"kg c/u" },
+        { name: "Aperturas (fly)", note: "Codos semiflexionados", sets:"3", reps:"12–15", kg:"10", unit:"kg c/u" },
+        { name: "Pullover", note: "Una mancuerna · ambas manos", sets:"3", reps:"12", kg:"14", unit:"kg" },
+      ]},
+      { title: "ESPALDA", exercises: [
+        { name: "Jalón al pecho en polea", note: "Agarre ancho · barra al mentón", sets:"4", reps:"10–12", kg:"45", unit:"kg" },
+        { name: "Remo en polea baja sentado", note: "Espalda recta · no balancear", sets:"3", reps:"12", kg:"40", unit:"kg" },
+        { name: "Remo con mancuerna", note: "Apoya rodilla DERECHA en banco", sets:"3", reps:"10 c/u", kg:"18", unit:"kg" },
+      ]},
+      { title: "HOMBROS", exercises: [
+        { name: "Press hombros con mancuernas", note: "Sentado con respaldo", sets:"3", reps:"10–12", kg:"14", unit:"kg c/u" },
+        { name: "Elevaciones laterales", note: "Peso ligero · forma limpia", sets:"3", reps:"12–15", kg:"8", unit:"kg c/u" },
+        { name: "Face pull en polea", note: "Polea a altura de cara", sets:"3", reps:"15", kg:"22", unit:"kg" },
+      ]},
+      { title: "BÍCEPS & TRÍCEPS", exercises: [
+        { name: "Curl mancuernas alterno", note: "Sentado · sin balancear", sets:"3", reps:"12 c/u", kg:"12", unit:"kg c/u" },
+        { name: "Curl en polea baja", note: "Codos fijos al cuerpo", sets:"3", reps:"12–15", kg:"22", unit:"kg" },
+        { name: "Extensión tríceps en polea", note: "Solo el antebrazo se mueve", sets:"3", reps:"12–15", kg:"22", unit:"kg" },
+        { name: "Press francés sentado", note: "Lento · cuida muñecas", sets:"3", reps:"12", kg:"12", unit:"kg" },
+      ]},
+    ],
+    avoid: ["Leg extension con peso","Sentadilla profunda (>90°)","Impacto o saltos","Ejercicios unipodales sin apoyo"],
+    meals: "gym"
+  },
+  {
+    day: "Martes", short: "MAR", focus: "Tren Inferior", tag: "lower", isRest: false,
+    warmup: "10 min bicicleta estática · ritmo suave",
+    duration: "55–65 min",
+    blocks: [
+      { title: "CUÁDRICEPS & GLÚTEO", exercises: [
+        { name: "Wall sit (sentadilla en pared)", note: "60–70° máximo · espalda plana", sets:"3", reps:"40 seg", kg:"—", unit:"corporal" },
+        { name: "Prensa de piernas", note: "Pies altos · rango parcial", sets:"3", reps:"12–15", kg:"40", unit:"kg" },
+        { name: "Puente de glúteo", note: "En el suelo · controla la bajada", sets:"3", reps:"15", kg:"—", unit:"corporal" },
+      ]},
+      { title: "ISQUIOTIBIALES & GEMELOS", exercises: [
+        { name: "Curl femoral en máquina", note: "Estabilizador del LCA · prioridad", sets:"3", reps:"12–15", kg:"20", unit:"kg" },
+        { name: "Elevaciones de talón de pie", note: "Sin saltar · controlado", sets:"3", reps:"15–20", kg:"—", unit:"corporal" },
+      ]},
+      { title: "CADERA & ESTABILIZACIÓN", exercises: [
+        { name: "Abducción de cadera en máquina", note: "Estabilizadores laterales", sets:"3", reps:"15", kg:"15", unit:"kg" },
+      ]},
+      { title: "CORE", exercises: [
+        { name: "Plancha frontal", note: "Cuerpo recto · no hundir caderas", sets:"3", reps:"30 seg", kg:"—", unit:"corporal" },
+        { name: "Bird-dog", note: "Lento y controlado", sets:"3", reps:"10 c/lado", kg:"—", unit:"corporal" },
+      ]},
+    ],
+    avoid: ["Leg extension con peso","Sentadilla profunda","Zancadas o lunges","Saltos / impacto","Correr"],
+    meals: "gym"
+  },
+  {
+    day: "Miércoles", short: "MIÉ", focus: "Descanso", tag: "rest", isRest: true,
+    restMsg: "El músculo crece en el descanso, no en el gimnasio. Hoy tu cuerpo asimila el trabajo de los últimos dos días.",
+    restTips: ["Hidratación: mínimo 3 litros de agua","Caminar suave 20–30 min está permitido","Aplica frío en la rodilla si hay molestia","Duerme 7–9 horas","Prepara tus comidas del día siguiente"],
+    meals: "rest"
+  },
+  {
+    day: "Jueves", short: "JUE", focus: "Tren Superior", tag: "upper", isRest: false,
+    warmup: "10 min bicicleta estática · resistencia baja",
+    duration: "65–75 min",
+    blocks: [
+      { title: "PECHO (variante)", exercises: [
+        { name: "Press banca declinado", note: "Énfasis en pecho inferior", sets:"4", reps:"10–12", kg:"38", unit:"kg total" },
+        { name: "Press con mancuernas plano", note: "Mayor rango de movimiento", sets:"3", reps:"10–12", kg:"16", unit:"kg c/u" },
+        { name: "Crossover en polea", note: "Tensión constante en pecho", sets:"3", reps:"12–15", kg:"10", unit:"kg c/u" },
+      ]},
+      { title: "ESPALDA (variante)", exercises: [
+        { name: "Jalón agarre neutro", note: "Palmas enfrentadas", sets:"4", reps:"10–12", kg:"45", unit:"kg" },
+        { name: "Remo en polea alta sentado", note: "Tirón al pecho", sets:"3", reps:"12", kg:"40", unit:"kg" },
+        { name: "Pulldown con mancuerna", note: "Énfasis en dorsal", sets:"3", reps:"12 c/u", kg:"16", unit:"kg" },
+      ]},
+      { title: "HOMBROS (variante)", exercises: [
+        { name: "Elevaciones frontales alternas", note: "Sin impulso", sets:"3", reps:"12 c/u", kg:"8", unit:"kg c/u" },
+        { name: "Press Arnold sentado", note: "Rotación en el movimiento", sets:"3", reps:"10–12", kg:"12", unit:"kg c/u" },
+        { name: "Face pull en polea", note: "Postura y manguito rotador", sets:"3", reps:"15", kg:"22", unit:"kg" },
+      ]},
+      { title: "BÍCEPS & TRÍCEPS", exercises: [
+        { name: "Curl martillo con mancuernas", note: "Braquial y braquiorradial", sets:"3", reps:"12 c/u", kg:"12", unit:"kg c/u" },
+        { name: "Curl concentrado sentado", note: "Máximo pico de bíceps", sets:"3", reps:"12 c/u", kg:"12", unit:"kg" },
+        { name: "Tríceps polea agarre invertido", note: "Varía el ángulo de trabajo", sets:"3", reps:"12–15", kg:"18", unit:"kg" },
+        { name: "Fondos en banco", note: "Manos en banco · pies en suelo", sets:"3", reps:"12–15", kg:"—", unit:"corporal" },
+      ]},
+    ],
+    avoid: ["Leg extension con peso","Fondos en paralelas con salto","Impacto en rodilla izquierda"],
+    meals: "gym"
+  },
+  {
+    day: "Viernes", short: "VIE", focus: "Tren Inferior", tag: "lower", isRest: false,
+    warmup: "10 min bicicleta estática",
+    duration: "55–65 min",
+    blocks: [
+      { title: "CUÁDRICEPS & GLÚTEO (variante)", exercises: [
+        { name: "Prensa unilateral", note: "Trabaja pierna sana primero", sets:"3", reps:"12 c/lado", kg:"20", unit:"kg" },
+        { name: "Hip thrust en banco", note: "Glúteo máximo sin estrés en rodilla", sets:"3", reps:"15", kg:"20", unit:"kg" },
+        { name: "Wall sit con pelota", note: "Activa aductores también", sets:"3", reps:"40 seg", kg:"—", unit:"corporal" },
+      ]},
+      { title: "ISQUIOTIBIALES & GEMELOS", exercises: [
+        { name: "Curl femoral tumbado", note: "Boca abajo en máquina", sets:"3", reps:"12–15", kg:"20", unit:"kg" },
+        { name: "Elevaciones de talón sentado", note: "Con mancuerna en rodilla", sets:"3", reps:"15–20", kg:"10", unit:"kg" },
+      ]},
+      { title: "CORE AVANZADO", exercises: [
+        { name: "Plancha lateral", note: "Apoyado en codo · cadera arriba", sets:"3", reps:"25 seg c/lado", kg:"—", unit:"corporal" },
+        { name: "Dead bug", note: "Espalda baja pegada al suelo", sets:"3", reps:"10 c/lado", kg:"—", unit:"corporal" },
+        { name: "Crunch en polea alta", note: "Tensión constante en abdomen", sets:"3", reps:"15", kg:"15", unit:"kg" },
+      ]},
+    ],
+    avoid: ["Leg extension con peso","Sentadilla libre","Saltos o box jumps","Correr"],
+    meals: "gym"
+  },
+  {
+    day: "Sábado", short: "SÁB", focus: "Full Body leve", tag: "full", isRest: false,
+    warmup: "10 min bicicleta estática",
+    duration: "50–60 min",
+    blocks: [
+      { title: "CIRCUITO FULL BODY", exercises: [
+        { name: "Press banca plano", note: "Peso 10% menor al lunes", sets:"3", reps:"12", kg:"36", unit:"kg total" },
+        { name: "Jalón al pecho en polea", note: "Técnica > peso", sets:"3", reps:"12", kg:"40", unit:"kg" },
+        { name: "Prensa de piernas", note: "Rango parcial · ambas piernas", sets:"3", reps:"15", kg:"35", unit:"kg" },
+        { name: "Curl femoral", note: "Ligero · enfocado en sensación", sets:"3", reps:"15", kg:"18", unit:"kg" },
+        { name: "Press hombros sentado", note: "Mancuernas · controlado", sets:"3", reps:"12", kg:"12", unit:"kg c/u" },
+        { name: "Curl + extensión tríceps (superserie)", note: "Sin descanso entre los dos", sets:"3", reps:"12 c/u", kg:"10", unit:"kg c/u" },
+      ]},
+      { title: "CORE & CIERRE", exercises: [
+        { name: "Plancha frontal", note: "Al máximo", sets:"3", reps:"max", kg:"—", unit:"corporal" },
+        { name: "Puente de glúteo", note: "Cierre de sesión", sets:"2", reps:"20", kg:"—", unit:"corporal" },
+      ]},
+    ],
+    avoid: ["Entrenar al fallo hoy — es día de volumen bajo"],
+    meals: "gym"
+  },
+  {
+    day: "Domingo", short: "DOM", focus: "Descanso", tag: "rest", isRest: true,
+    restMsg: "Descanso total. Tu sistema nervioso y músculo necesitan este día para rendir mejor la próxima semana.",
+    restTips: ["Movilidad suave o stretching 15 min (opcional)","Hidratación y buena alimentación","Planifica tu semana de entrenamientos","Sin culpas: el descanso ES parte del programa"],
+    meals: "rest"
+  },
+];
+
+const gymMeals = [
+  { time:"7:00", tl:"am", name:"Desayuno — Energía matutina", kcal:520, prot:38, carbs:55, fat:14,
+    foods:[{n:"Avena en agua",q:"80g cruda"},{n:"Claras de huevo revueltas",q:"6 claras"},{n:"Huevo entero",q:"1 unidad"},{n:"Banano maduro",q:"1 mediano"},{n:"Aceite de coco",q:"1 cdita"}],
+    note:"Prepara la avena con agua o leche vegetal sin azúcar (avena, coco o almendra). Sin leche de vaca." },
+  { time:"10:30", tl:"am", name:"Snack pre-entreno", kcal:280, prot:28, carbs:30, fat:5,
+    foods:[{n:"Pechuga de pollo cocida",q:"120g"},{n:"Arroz blanco cocido",q:"100g"},{n:"Manzana",q:"1 mediana"}],
+    note:"Come 60–90 min antes de entrenar para tener energía disponible." },
+  { time:"1:30", tl:"pm", name:"Almuerzo principal", kcal:650, prot:50, carbs:70, fat:18,
+    foods:[{n:"Pechuga de pollo o res magra",q:"200g cocido"},{n:"Arroz integral",q:"150g cocido"},{n:"Lentejas o frijoles",q:"100g cocidas"},{n:"Ensalada verde",q:"libre"},{n:"Aceite de oliva",q:"1 cda"}],
+    note:"Comida más importante del día. Come despacio, sin pantallas." },
+  { time:"4:30", tl:"pm", name:"Post-entreno — Ventana anabólica", kcal:380, prot:40, carbs:42, fat:6,
+    foods:[{n:"Proteína en polvo sin lactosa",q:"1 scoop (30g)"},{n:"Leche de avena sin azúcar",q:"250ml"},{n:"Arroz blanco o batata",q:"100g cocido"}],
+    note:"Toma esto dentro de los 45 min después de entrenar. Crítico para recuperación y crecimiento muscular." },
+  { time:"7:30", tl:"pm", name:"Cena — Recuperación nocturna", kcal:420, prot:42, carbs:20, fat:18,
+    foods:[{n:"Salmón, atún o tilapia",q:"200g cocido"},{n:"Brócoli o espinaca al vapor",q:"200g"},{n:"Aguacate",q:"½ unidad"},{n:"Huevo entero",q:"1 unidad"}],
+    note:"Carbos bajos en la cena. Omega-3 del pescado reduce inflamación en la rodilla." },
+  { time:"9:30", tl:"pm", name:"Snack nocturno (opcional)", kcal:150, prot:22, carbs:8, fat:4,
+    foods:[{n:"Claras de huevo cocidas",q:"4 claras"},{n:"Pepino o zanahoria",q:"libre"}],
+    note:"Solo si tienes hambre. Proteína de digestión lenta para recuperación nocturna." },
+];
+
+const restMeals = [
+  { time:"8:00", tl:"am", name:"Desayuno — Día tranquilo", kcal:460, prot:36, carbs:42, fat:14,
+    foods:[{n:"Avena en agua",q:"60g cruda"},{n:"Claras de huevo",q:"5 claras"},{n:"Huevo entero",q:"1 unidad"},{n:"Fresas o arándanos",q:"100g"},{n:"Aceite de coco",q:"1 cdita"}],
+    note:"Sin entreno hoy: menos carbos pero misma proteína. Sin leche de vaca." },
+  { time:"11:00", tl:"am", name:"Snack media mañana", kcal:200, prot:22, carbs:18, fat:5,
+    foods:[{n:"Atún en agua (lata)",q:"1 lata (120g)"},{n:"Galletas de arroz",q:"4 unidades"},{n:"Tomate cherry",q:"libre"}],
+    note:"Fácil y rápido. El atún es proteína completa sin lactosa." },
+  { time:"1:30", tl:"pm", name:"Almuerzo principal", kcal:580, prot:48, carbs:52, fat:16,
+    foods:[{n:"Pechuga de pollo o huevos",q:"180g / 3 huevos"},{n:"Batata o papa cocida",q:"120g"},{n:"Ensalada con aguacate",q:"libre + ¼ aguacate"},{n:"Aceite de oliva",q:"1 cda"}],
+    note:"Día de descanso: almuerzo un poco más liviano que en días de entrenamiento." },
+  { time:"4:30", tl:"pm", name:"Merienda tarde", kcal:280, prot:30, carbs:22, fat:8,
+    foods:[{n:"Proteína en polvo sin lactosa",q:"1 scoop (30g)"},{n:"Leche de almendras sin azúcar",q:"250ml"},{n:"Manzana o pera",q:"1 unidad"}],
+    note:"Mantén la proteína alta incluso en días de descanso." },
+  { time:"7:30", tl:"pm", name:"Cena — Ligera y reparadora", kcal:420, prot:40, carbs:18, fat:20,
+    foods:[{n:"Salmón al horno o sardinas",q:"200g"},{n:"Espinaca salteada con ajo",q:"200g"},{n:"Aguacate",q:"½ unidad"}],
+    note:"Omega-3 antiinflamatorio. Ideal para recuperación articular en días de descanso." },
+];
+
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+const doneEx = {};
+const doneMeals = {};
+
+const tagClass = { upper:'tag-upper', lower:'tag-lower', rest:'tag-rest', full:'tag-full' };
+
+/* ═══════════════════════════════════════════
+   BUILD STRIP
+═══════════════════════════════════════════ */
+function buildStrip() {
+  const strip = document.getElementById('dayStrip');
+  schedule.forEach((d, i) => {
+    const btn = document.createElement('div');
+    btn.className = `day-btn ${d.isRest ? 'rest-btn' : ''} ${i === 0 ? 'active' : ''}`;
+    btn.innerHTML = `<div class="db-name">${d.short}</div><div class="db-focus">${d.focus}</div>`;
+    btn.addEventListener('click', () => switchDay(i));
+    strip.appendChild(btn);
+  });
+}
+
+function switchDay(i) {
+  document.querySelectorAll('.day-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+  document.querySelectorAll('.day-panel').forEach((p, j) => p.classList.toggle('active', j === i));
+}
+
+/* ═══════════════════════════════════════════
+   BUILD PANELS
+═══════════════════════════════════════════ */
+function buildPanels() {
+  const main = document.getElementById('mainContent');
+  schedule.forEach((d, di) => {
+    const panel = document.createElement('div');
+    panel.className = `day-panel ${di === 0 ? 'active' : ''}`;
+
+    const meals = d.meals === 'rest' ? restMeals : gymMeals;
+    const totalEx = d.isRest ? 0 : d.blocks.reduce((a, b) => a + b.exercises.length, 0);
+    const totalMeals = meals.length;
+    const kcal = d.meals === 'rest' ? '2,150' : '2,400';
+    const carbos = d.meals === 'rest' ? '180' : '220';
+
+    let html = `
+      <div class="day-hdr">
+        <div class="day-num">0${di+1}</div>
+        <div>
+          <div class="day-title">${d.day.toUpperCase()} — ${d.focus.toUpperCase()}</div>
+          <div class="day-meta">
+            <span class="tag ${tagClass[d.tag]}">${d.focus}</span>
+            ${!d.isRest ? `<span style="font-size:11px;color:var(--muted)">⏱ ${d.duration}</span>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab(this,'ex-${di}','meal-${di}')">
+          <span class="dot" style="background:var(--accent)"></span> Ejercicios
+        </button>
+        <button class="tab-btn" onclick="switchTab(this,'meal-${di}','ex-${di}')">
+          <span class="dot" style="background:var(--orange)"></span> Alimentación
+        </button>
+      </div>`;
+
+    /* ── EXERCISE TAB ── */
+    html += `<div class="tab-content active" id="ex-${di}">`;
+
+    if (d.isRest) {
+      html += `
+        <div class="rest-panel">
+          <div style="font-size:48px;margin-bottom:14px">🛌</div>
+          <h3>Día de Descanso</h3>
+          <p>${d.restMsg}</p>
+          <div class="rest-tips">${d.restTips.map(t => `<div class="rest-tip">${t}</div>`).join('')}</div>
+        </div>`;
+    } else {
+      html += `
+        <div class="warmup-bar">🚴 <span><strong>Calentamiento:</strong> ${d.warmup}</span></div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar-meta"><span>Progreso de la sesión</span><span id="excount-${di}">0 / ${totalEx}</span></div>
+          <div class="prog-track"><div class="prog-fill" id="exprog-${di}"></div></div>
+        </div>`;
+
+      d.blocks.forEach((block, bi) => {
+        html += `<div class="ex-block"><div class="block-lbl">${block.title}</div>
+          <div class="ex-table">
+            <div class="ex-thead"><div>Ejercicio</div><div>Series</div><div>Reps</div><div>Peso</div><div>✓</div></div>`;
+        block.exercises.forEach((ex, ei) => {
+          const key = `${di}-${bi}-${ei}`;
+          html += `
+            <div class="ex-row" id="exrow-${key}" onclick="toggleEx('${key}',${di},${totalEx})">
+              <div class="ex-cell"><div class="ex-name">${ex.name}</div><div class="ex-note">${ex.note}</div></div>
+              <div class="ex-cell">${ex.sets}</div>
+              <div class="ex-cell">${ex.reps}</div>
+              <div class="ex-cell"><div class="ex-kg">${ex.kg}</div><div class="ex-unit">${ex.unit}</div></div>
+              <div class="ex-cell"><div class="chk" id="exchk-${key}">✓</div></div>
+            </div>`;
+        });
+        html += `</div></div>`;
+      });
+
+      if (d.avoid) {
+        html += `<div class="avoid-box"><strong>⚠ Evitar hoy</strong><ul>${d.avoid.map(a=>`<li>${a}</li>`).join('')}</ul></div>`;
+      }
+    }
+
+    html += `</div>`; // end ex tab
+
+    /* ── MEAL TAB ── */
+    html += `<div class="tab-content" id="meal-${di}">`;
+    html += `
+      <div class="macro-row">
+        <div class="mac-card"><div class="mac-val" style="color:var(--accent)">${kcal}</div><div class="mac-lbl">kcal</div><div class="mac-bar" style="background:var(--accent)"></div></div>
+        <div class="mac-card"><div class="mac-val" style="color:var(--orange)">180g</div><div class="mac-lbl">proteína</div><div class="mac-bar" style="background:var(--orange)"></div></div>
+        <div class="mac-card"><div class="mac-val" style="color:var(--blue)">${carbos}g</div><div class="mac-lbl">carbos</div><div class="mac-bar" style="background:var(--blue)"></div></div>
+        <div class="mac-card"><div class="mac-val" style="color:var(--purple)">70g</div><div class="mac-lbl">grasas</div><div class="mac-bar" style="background:var(--purple)"></div></div>
+      </div>
+      <div class="prog-bar-wrap">
+        <div class="prog-bar-meta"><span>Comidas del día</span><span id="mealcount-${di}">0 / ${totalMeals}</span></div>
+        <div class="prog-track"><div class="prog-fill" id="mealprog-${di}"></div></div>
+      </div>`;
+
+    meals.forEach((meal, mi) => {
+      const key = `m-${di}-${mi}`;
+      html += `
+        <div class="meal-card" id="mealcard-${key}">
+          <div class="meal-hdr" onclick="toggleMealBody('${key}')">
+            <div class="meal-time-blk"><div class="meal-time">${meal.time}</div><div class="meal-time-lbl">${meal.tl}</div></div>
+            <div class="meal-sep"></div>
+            <div class="meal-info">
+              <div class="meal-name">${meal.name}</div>
+              <div class="meal-macros"><span class="mp">P:${meal.prot}g</span><span class="mc">C:${meal.carbs}g</span><span class="mg">G:${meal.fat}g</span></div>
+            </div>
+            <div class="meal-kcal">${meal.kcal}</div>
+            <div class="meal-chk" id="mealchk-${key}" onclick="event.stopPropagation();toggleMeal('${key}',${di},${totalMeals})">✓</div>
+          </div>
+          <div class="meal-body" id="mealbody-${key}">
+            <ul class="food-list">${meal.foods.map(f=>`<li class="food-item"><span>${f.n}</span><span class="food-qty">${f.q}</span></li>`).join('')}</ul>
+            <div class="meal-note">💡 ${meal.note}</div>
+          </div>
+        </div>`;
+    });
+
+    html += `
+      <div class="info-bar hydro">💧 <strong>Hidratación</strong> Mínimo 3 litros de agua al día. Añade una pizca de sal marina al primer vaso de la mañana.</div>
+      <div class="info-bar supps">
+        <strong>⚡ Suplementos diarios</strong>
+        <ul>
+          <li>Proteína sin lactosa (whey isolate o vegetal) — post-entreno</li>
+          <li>Omega-3 · 2g — antiinflamatorio para la rodilla</li>
+          <li>Colágeno hidrolizado + vitamina C — en ayunas</li>
+          <li>Creatina monohidratada · 5g — fuerza y recuperación</li>
+        </ul>
+      </div>`;
+
+    html += `</div>`; // end meal tab
+
+    panel.innerHTML = html;
+    main.appendChild(panel);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   INTERACTIONS
+═══════════════════════════════════════════ */
+function switchTab(btn, showId, hideId) {
+  btn.closest('.tab-bar').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(showId).classList.add('active');
+  document.getElementById(hideId).classList.remove('active');
+}
+
+function toggleEx(key, di, total) {
+  doneEx[key] = !doneEx[key];
+  document.getElementById(`exrow-${key}`).classList.toggle('done', doneEx[key]);
+  const chk = document.getElementById(`exchk-${key}`);
+  chk.style.background = doneEx[key] ? 'var(--accent)' : '';
+  chk.style.borderColor = doneEx[key] ? 'var(--accent)' : '';
+  chk.style.color = doneEx[key] ? '#0f1014' : 'transparent';
+  const done = Object.keys(doneEx).filter(k => k.startsWith(`${di}-`) && doneEx[k]).length;
+  document.getElementById(`exprog-${di}`).style.width = (done/total*100) + '%';
+  document.getElementById(`excount-${di}`).textContent = `${done} / ${total}`;
+}
+
+function toggleMealBody(key) {
+  document.getElementById(`mealbody-${key}`).classList.toggle('open');
+}
+
+function toggleMeal(key, di, total) {
+  doneMeals[key] = !doneMeals[key];
+  document.getElementById(`mealcard-${key}`).classList.toggle('eaten', doneMeals[key]);
+  const chk = document.getElementById(`mealchk-${key}`);
+  chk.style.background = doneMeals[key] ? 'var(--green)' : '';
+  chk.style.borderColor = doneMeals[key] ? 'var(--green)' : '';
+  chk.style.color = doneMeals[key] ? '#0f1014' : 'transparent';
+  const done = Object.keys(doneMeals).filter(k => k.startsWith(`m-${di}-`) && doneMeals[k]).length;
+  document.getElementById(`mealprog-${di}`).style.width = (done/total*100) + '%';
+  document.getElementById(`mealcount-${di}`).textContent = `${done} / ${total}`;
+}
+
+buildStrip();
+buildPanels();
+</script>
+</body>
+</html>
